@@ -88,8 +88,7 @@ A sprint that needs no docs changes still gets the section, containing only
 
 ## Behaviour
 
-Track the six phases with TodoWrite and run them in order; each phase's
-artifact feeds a later one. Never fabricate an artifact you did not produce.
+Run the six phases in order; each phase's artifact feeds a later one. Never fabricate an artifact you did not produce.
 If a phase is blocked, stop and report it as described under Output.
 
 ### Phase 1: Orient
@@ -180,8 +179,9 @@ your own draft in Phase 6, not now.
 
 ### Phase 5: Critique (Codex)
 
-Run Codex as a yielded, pollable process, substituting `NNN` and the
-conventions file name:
+Run Codex as a background command, substituting `NNN` and the conventions
+file name. Claude Code notifies you when it exits, so do not poll for
+completion:
 
 ```bash
 codex exec -s workspace-write "Read docs/sprints/drafts/SPRINT-NNN-INTENT.md (including its Interview Answers), docs/sprints/drafts/SPRINT-NNN-CLAUDE-DRAFT.md, docs/sprints/README.md, <conventions file>, and the code the draft cites. Your job is to critique Claude's sprint draft, not to rewrite it or write your own. Ground every point in code you read. Evaluate correctness against the code, architectural fit, sequencing, missing files or modules, scope, definition of done, testing, security, dependencies, and completeness of the Documentation Manifest. Write a specific, actionable critique to docs/sprints/drafts/SPRINT-NNN-CLAUDE-DRAFT-CODEX-CRITIQUE.md with: Strengths worth preserving; Major concerns (numbered, each with the code evidence); Missing implementation details; Suggested changes to sequencing and scope; Risks the final merge should address. Do not edit Claude's draft and do not write the final sprint document." < /dev/null
@@ -195,7 +195,8 @@ Invocation rules:
   list.
 - Keep `< /dev/null`. With stdin open, a non-interactive `codex exec` can hang
   waiting for input even though the prompt was passed as an argument.
-- Report progress to the user at least once per minute while it runs.
+- Tell the user when Codex starts, and again when it finishes or stalls.
+- Schedule one check at 15 minutes, in case Codex hangs and never exits.
 - Treat 15 minutes with no terminal output and no critique file as a stall.
   Interrupt, run `codex --version`, and retry once with a prompt that lists
   only the files to read and the file to write, keeping `< /dev/null`.
@@ -259,7 +260,6 @@ Then read `docs/sprints/drafts/SPRINT-NNN-CLAUDE-DRAFT-CODEX-CRITIQUE.md`.
 ### Progress updates
 
 Post one line at each phase transition naming the phase and its artifact.
-While Codex runs, post progress at least once per minute.
 
 ### Approval request
 
